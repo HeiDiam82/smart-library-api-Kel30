@@ -41,5 +41,26 @@ export const LoanModel = {
     `;
     const result = await pool.query(query);
     return result.rows;
-  }
+  },
+  async returnBook(loan_id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // 1. Update status ke RETURNED dan isi return_date
+    const res = await client.query(
+      "UPDATE loans SET status = 'RETURNED', return_date = CURRENT_DATE WHERE id = $1 AND status = 'BORROWED' RETURNING book_id",
+      [loan_id]
+    );
+    if (res.rows.length === 0) throw new Error('Transaksi tidak ditemukan atau sudah dikembalikan.');
+
+    // 2. Tambah stok available_copies secara otomatis
+    await client.query('UPDATE books SET available_copies = available_copies + 1 WHERE id = $1', [res.rows[0].book_id]);
+    
+    await client.query('COMMIT');
+    return { message: "Buku berhasil dikembalikan!" };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally { client.release(); }
+}
 };

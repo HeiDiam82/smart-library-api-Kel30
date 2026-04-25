@@ -22,5 +22,14 @@ export const LoanController = {
     } catch (err) {
       res.status(500).json({ error: err.message });
     }
+  },
+  async returnLoan(req, res) {
+    try {
+      const { id } = req.params; // Menangkap ID dari URL
+      const result = await LoanModel.returnBook(id);
+      res.json(result);
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
   }
 };

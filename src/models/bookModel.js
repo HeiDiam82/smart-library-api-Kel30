@@ -1,15 +1,16 @@
 import { pool } from '../config/db.js';
 
 export const BookModel = {
-  // Mengambil semua buku dengan nama penulis dan kategori (JOIN)
-  async getAll() {
+  // Ganti fungsi getAll yang ada dengan ini
+  async getAll(searchTitle = '') {
     const query = `
       SELECT b.*, a.name as author_name, c.name as category_name 
       FROM books b
       LEFT JOIN authors a ON b.author_id = a.id
       LEFT JOIN categories c ON b.category_id = c.id
+      WHERE b.title ILIKE $1
     `;
-    const result = await pool.query(query);
+    const result = await pool.query(query, [`%${searchTitle}%`]);
     return result.rows;
   },
 
